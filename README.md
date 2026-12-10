@@ -92,7 +92,8 @@ docs/                            рабочая тетрадь, постер, п
 
 - [Рабочая тетрадь App Design](docs/HabitTrack%20App%20Design%20Workbook.pdf) — занятия 1–14 одним файлом
 - [Постер для App Showcase](docs/HabitTrack%20постер.pdf)
-- [План запуска, питч и ответы на вопросы](docs/HabitTrack%20Занятие%2014.pdf)
+- [Текст питча и ответы на вопросы гостей](PITCH.md)
+- [План запуска, питч и ответы на вопросы (PDF)](docs/HabitTrack%20Занятие%2014.pdf)
 - [Кликабельный веб-прототип](prototype/index.html) — скачайте папку `prototype` и откройте `index.html` в браузере
 - [Видео показа, 37 секунд](prototype/demo.mp4)
 - [Политика конфиденциальности](PRIVACY.md)
