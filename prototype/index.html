@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HabitTrack — прототип</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F2F2F7,#000);--card:light-dark(#fff,#1C1C1E);--ink:light-dark(#111,#F5F5F7);--sub:light-dark(#6B6B70,#A1A1A6);--line:light-dark(#E3E3E8,#2C2C2E);--acc:light-dark(#0F766E,#2DD4BF);--accInk:light-dark(#fff,#04201D);--soft:light-dark(#E6F4F2,#0E2B28);--page:light-dark(#DCE7E5,#0B0B0C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--page);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Roboto,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.phone{max-width:430px;margin:0 auto;min-height:100%;background:var(--bg);display:flex;flex-direction:column;position:relative}
+@media(min-width:600px){body{padding:24px 0}.phone{min-height:860px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 10px light-dark(#1d1d1f,#2a2a2c),0 30px 60px rgba(0,0,0,.25)}}
+.bar{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:6px 8px 0}
+.navbtn{background:none;border:0;color:var(--acc);font-size:17px;min-width:44px;min-height:44px;padding:0 8px;display:flex;align-items:center;gap:2px}
+.navbtn:disabled{color:var(--sub);opacity:.6;cursor:default}
+.navbtn svg{width:22px;height:22px}
+.title{font-size:34px;font-weight:700;line-height:1.1;margin:2px 20px 2px;letter-spacing:-.5px}
+.date{color:var(--sub);margin:0 20px 14px;font-size:15px}
+.screen{flex:1;padding-bottom:28px}.screen.anim{animation:in .22s ease-out}
+@keyframes in{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.sec{color:var(--sub);font-size:13px;margin:18px 36px 6px;display:flex;justify-content:space-between;align-items:center}
+.sec button{background:none;border:0;color:var(--acc);font-size:15px;min-height:44px;min-width:44px;padding:0 4px}
+.list{background:var(--card);border-radius:14px;margin:0 16px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:12px 14px;text-align:left;min-height:64px}
+.row+.row{border-top:1px solid var(--line)}
+.row .st{width:30px;height:30px;flex:none;color:var(--acc)}
+.row .st.off{color:var(--sub)}
+.row .txt{flex:1}
+.row b{display:block;font-weight:600}
+.row small{color:var(--sub);font-size:14px}
+.row .ring{flex:none;width:44px;height:44px}
+.row .chev{color:var(--sub);flex:none}
+.empty{padding:28px 20px;text-align:center;color:var(--sub)}
+.foot{color:var(--sub);font-size:13px;text-align:center;margin:26px 20px 0}
+.foot button{background:none;border:0;color:var(--acc);font-size:13px;min-height:44px;padding:0 6px}
+</style>
+<div class="phone" id="app" aria-live="polite"></div>
+
+<style>
+.form{margin-top:4px}
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;min-height:50px}
+.field+.field{border-top:1px solid var(--line)}
+.field input[type=text]{border:0;background:none;font-size:17px;width:100%;padding:6px 0;outline-offset:4px}
+.field select{border:0;background:none;color:var(--acc);font-size:17px;min-height:44px;text-align:right}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:36px;border-radius:9px;border:0;background:var(--bg);font-size:22px;line-height:1}
+.step output{min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
+.hint{color:var(--sub);font-size:13px;margin:6px 32px 0}
+.days{display:flex;gap:5px;padding:12px 12px;justify-content:space-between}
+.day{flex:1 1 0;aspect-ratio:1;max-width:46px;min-height:40px;padding:0;border-radius:50%;border:1.5px solid var(--line);background:none;font-size:15px}
+.day[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:600}
+</style>
+
+<style>
+.hero{display:flex;align-items:center;gap:14px;margin:4px 20px 18px}
+.hero .ic{width:56px;height:56px;border-radius:16px;background:var(--soft);color:var(--acc);display:grid;place-items:center;font-size:26px;flex:none}
+.hero h1{font-size:28px;line-height:1.1;margin:0}
+.hero p{margin:2px 0 0;color:var(--sub);font-size:15px}
+.ver{padding:12px 14px}
+.ver+.ver{border-top:1px solid var(--line)}
+.ver small{color:var(--sub);font-size:13px;display:block}
+.acts{display:grid;gap:10px;margin:16px 16px 0}
+.big{min-height:54px;border-radius:14px;font-size:17px;font-weight:600;border:0}
+.big.full{background:var(--acc);color:var(--accInk)}
+.big.short{background:var(--card);color:var(--acc);border:1.5px solid var(--acc)}
+.big:disabled{opacity:.38;cursor:default}
+.done{margin:14px 16px 0;padding:12px 14px;border-radius:14px;background:var(--soft);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.done button{background:none;border:0;color:var(--acc);min-height:44px;font-size:15px}
+.prog{background:var(--card);border-radius:14px;margin:0 16px;padding:16px 14px}
+.prog .n{font-size:34px;font-weight:700;letter-spacing:-.5px}
+.prog .n span{font-size:17px;font-weight:400;color:var(--sub)}
+.meter{height:8px;border-radius:4px;background:var(--line);margin:8px 0 16px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px 4px;text-align:center}
+.cell small{display:block;color:var(--sub);font-size:11px;margin-bottom:3px}
+.cell svg{width:26px;height:26px;color:var(--acc)}
+.cell.today small{color:var(--acc);font-weight:600}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;color:var(--sub);font-size:13px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend svg{width:16px;height:16px;color:var(--acc)}
+.mini{color:var(--sub);font-size:14px;margin-top:10px}
+.vid{margin:0 16px;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.vid video{display:block;width:100%;height:auto;max-height:72vh}
+.vtxt{color:var(--sub);font-size:15px;margin:14px 20px 0}
+</style>
+
+<script>
+{
+const KEY='habittrack-proto-v1';
+const IP='fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+const CATS=[['Язык',`<path ${IP} d="M4 5h16v10H9l-5 4z"/><path ${IP} d="M8 9h8M8 12h5"/>`],['Спорт',`<path ${IP} d="M6 9v6M18 9v6M3 11v2M21 11v2M6 12h12"/>`],['Чтение',`<path ${IP} d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/>`],['Учёба',`<path ${IP} d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/>`],['Здоровье',`<path ${IP} d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z"/>`],['Другое',`<path ${IP} d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>`]];
+const DN=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const WD=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const ago=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d};
+const today=()=>key(ago(0));
+const wd=d=>(d.getDay()+6)%7; // 0 = Monday
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon=c=>(CATS.find(x=>x[0]===c)||CATS[5])[1];
+
+function seed(){
+  const mk=(pattern)=>{const logs={};pattern.split('').forEach((p,i)=>{const k=key(ago(13-i));if(p==='f')logs[k]='full';if(p==='m')logs[k]='minimum'});return logs};
+  return [
+    {id:1,name:'Английский',cat:'Язык',min:15,short:5,shortText:'Один диалог из учебника',days:[0,1,2,3,4,5,6],logs:mk('ffmf-fmff-mff-')},
+    {id:2,name:'Пробежка',cat:'Спорт',min:20,short:5,shortText:'Быстрая прогулка вокруг дома',days:[0,2,4],logs:mk('f-m-f--f-m-f--')},
+    {id:3,name:'Чтение перед сном',cat:'Чтение',min:20,short:5,shortText:'Две страницы',days:[0,1,2,3,4,6],logs:mk('fmf-ffm-ffmf--')}
+  ];
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!Array.isArray(S.habits))S={habits:seed(),showOther:false};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+let view='today',cur=null,draft=null;
+const app=document.getElementById('app');
+
+const ST_ON='<svg class="st" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="var(--card)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ST_OFF='<svg class="st off" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+const DOT={full:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/></svg>',
+  minimum:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>',
+  none:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="var(--line)" stroke-width="2"/></svg>'};
+const CHEV='<svg class="chev" width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const BACK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const count=h=>{let n=0;for(let i=0;i<14;i++)if(h.logs[key(ago(i))])n++;return n};
+const ring=n=>{const c=2*Math.PI*18,f=c*n/14;return `<svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" stroke-width="4"/><circle cx="22" cy="22" r="18" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${f} ${c}" transform="rotate(-90 22 22)"/><text x="22" y="26.5" text-anchor="middle" font-size="12" font-weight="600" fill="currentColor">${n}</text></svg>`};
+
+function row(h){
+  const st=h.logs[today()],n=count(h);
+  const lab=st?(st==='full'?'выполнено полностью':'выполнена короткая версия'):'сегодня ещё не выполнено';
+  return `<button class="row" data-open="${h.id}" aria-label="${esc(h.name)}, ${lab}, ${n} из 14 дней">${st?ST_ON:ST_OFF}<span class="txt"><b>${esc(h.name)}</b><small>${st==='minimum'?'Короткая версия · '+h.short+' мин':h.min+' мин · '+esc(h.cat)}</small></span>${ring(n)}${CHEV}</button>`;
+}
+
+function renderToday(){
+  const d=ago(0),w=wd(d);
+  const on=S.habits.filter(h=>h.days.includes(w)),off=S.habits.filter(h=>!h.days.includes(w));
+  const doneN=on.filter(h=>h.logs[today()]).length;
+  app.innerHTML=`<div class="bar"><span></span><button class="navbtn" data-act="add" aria-label="Добавить привычку"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+  <main class="screen"><h1 class="title">Сегодня</h1><p class="date">${WD[d.getDay()][0].toUpperCase()+WD[d.getDay()].slice(1)}, ${d.getDate()} ${MON[d.getMonth()]} · отмечено ${doneN} из ${on.length}</p>
+  <div class="sec">По расписанию сегодня</div>
+  <div class="list">${on.length?on.map(row).join(''):'<div class="empty">На сегодня привычек нет.<br>Нажмите «+», чтобы добавить.</div>'}</div>
+  ${off.length?`<div class="sec">Другие привычки (${off.length})<button data-act="toggle">${S.showOther?'Скрыть':'Показать'}</button></div>${S.showOther?`<div class="list">${off.map(row).join('')}</div>`:''}`:''}
+  <p class="foot">Учебный прототип HabitTrack · данные хранятся только в этом браузере<br><button data-act="video">Видео показа, 37 с</button> · <button data-act="reset">Вернуть демо-данные</button></p></main>`;
+}
+
+function renderForm(){
+  const v=draft,ok=v.name.trim()&&v.days.length;
+  const stp=(f,val,unit)=>`<div class="step"><button data-dec="${f}" aria-label="Меньше">−</button><output aria-live="polite">${val} ${unit}</output><button data-inc="${f}" aria-label="Больше">+</button></div>`;
+  app.innerHTML=`<div class="bar"><button class="navbtn" data-act="cancel">Отмена</button><b>Новая привычка</b><button class="navbtn" data-act="save" ${ok?'':'disabled'} style="font-weight:600">Сохранить</button></div>
+  <main class="screen form">
+  <div class="sec">Привычка</div>
+  <div class="list"><label class="field"><input type="text" id="f-name" placeholder="Название, например «Английский»" value="${esc(v.name)}" aria-label="Название привычки" autocomplete="off"></label>
+  <div class="field"><span>Категория</span><select id="f-cat" aria-label="Категория">${CATS.map(c=>`<option ${c[0]===v.cat?'selected':''}>${c[0]}</option>`).join('')}</select></div>
+  <div class="field"><span>Полная версия</span>${stp('min',v.min,'мин')}</div></div>
+  <div class="sec">Короткая версия — на загруженный день</div>
+  <div class="list"><div class="field"><span>Длительность</span>${stp('short',v.short,'мин')}</div>
+  <label class="field"><input type="text" id="f-st" placeholder="Что сделать, например «один диалог»" value="${esc(v.shortText)}" aria-label="Что входит в короткую версию" autocomplete="off"></label></div>
+  <p class="hint">В трудный день отметьте короткую версию — день засчитается, прогресс не сгорит.</p>
+  <div class="sec">Дни недели</div>
+  <div class="list"><div class="days" role="group" aria-label="Дни недели">${DN.map((n,i)=>`<button class="day" data-day="${i}" aria-pressed="${v.days.includes(i)}" aria-label="${n}, ${v.days.includes(i)?'выбран':'не выбран'}">${n}</button>`).join('')}</div></div>
+  ${ok?'':'<p class="hint">Чтобы сохранить, введите название и выберите хотя бы один день.</p>'}
+  </main>`;
+}
+
+function renderDetail(){
+  const h=S.habits.find(x=>x.id===cur);if(!h){view='today';return render()}
+  const st=h.logs[today()],n=count(h);
+  let full=0,mn=0,cells='';
+  for(let i=13;i>=0;i--){const d=ago(i),k=key(d),t=h.logs[k]||'none';if(t==='full')full++;if(t==='minimum')mn++;
+    const lab=t==='full'?'полностью':t==='minimum'?'коротко':'нет отметки';
+    cells+=`<div class="cell ${i===0?'today':''}" aria-label="${d.getDate()} ${MON[d.getMonth()]}: ${lab}"><small>${i===0?'сег.':DN[wd(d)]}</small>${DOT[t]}</div>`}
+  app.innerHTML=`<div class="bar"><button class="navbtn" data-act="back">${BACK}Сегодня</button><span></span></div>
+  <main class="screen"><div class="hero"><div class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28">${icon(h.cat)}</svg></div><div><h1>${esc(h.name)}</h1><p>${esc(h.cat)} · ${h.days.length===7?'каждый день':h.days.map(i=>DN[i]).join(', ')}</p></div></div>
+  <div class="list"><div class="ver"><small>Полная версия</small>${h.min} минут</div><div class="ver"><small>Короткая версия</small>${h.short} минут${h.shortText?' — '+esc(h.shortText):''}</div></div>
+  ${st?`<div class="done" role="status"><span>${ST_ON.replace('class="st"','class="st" style="width:22px;height:22px;vertical-align:-5px;margin-right:6px"')}Сегодня: ${st==='full'?'выполнено полностью':'короткая версия'}</span><button data-act="undo">Отменить</button></div>`:''}
+  <div class="acts"><button class="big full" data-mark="full" ${st?'disabled':''} aria-label="Выполнено полностью, ${h.min} минут">Выполнено полностью</button>
+  <button class="big short" data-mark="minimum" ${st?'disabled':''} aria-label="Отметить короткую версию, ${h.short} минут">Отметить короткую версию</button></div>
+  <div class="sec">Прогресс за 14 дней</div>
+  <div class="prog"><div class="n">${n} <span>из 14 дней</span></div><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="14" aria-valuenow="${n}" aria-label="${n} из 14 дней"><i style="width:${n/14*100}%"></i></div>
+  <div class="grid">${cells}</div>
+  <div class="legend"><span>${DOT.full}полностью</span><span>${DOT.minimum}коротко</span><span>${DOT.none}нет отметки</span></div>
+  <p class="mini">Полных дней: ${full} · коротких: ${mn}. Пропуск не обнуляет прогресс — считаются все отмеченные дни.</p></div>
+  </main>`;
+}
+
+function renderVideo(){
+  app.innerHTML=`<div class="bar"><button class="navbtn" data-act="back">${BACK}Сегодня</button><span></span></div>
+  <main class="screen"><h1 class="title">Видео показа</h1><p class="date">Главный сценарий за 37 секунд</p>
+  <div class="vid"><video src="demo.mp4" controls playsinline muted preload="metadata" aria-label="Видео: создание привычки, полное выполнение, короткая версия и прогресс за 14 дней"></video></div>
+  <p class="vtxt">Создание привычки → «Выполнено полностью» → короткая версия в загруженный день → прогресс за 14 дней. Запись экрана этого прототипа.</p></main>`;
+}
+let last=null;
+function render(){({today:renderToday,form:renderForm,detail:renderDetail,video:renderVideo})[view]();if(view!==last){const sc=app.querySelector('.screen');sc&&sc.classList.add('anim');window.scrollTo(0,0)}last=view}
+
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const a=b.dataset.act;
+  if(b.dataset.open){cur=+b.dataset.open;view='detail';return render()}
+  if(a==='add'){draft={name:'',cat:'Язык',min:15,short:5,shortText:'',days:[0,1,2,3,4]};view='form';return render()}
+  if(a==='toggle'){S.showOther=!S.showOther;save();return render()}
+  if(a==='reset'){S={habits:seed(),showOther:false};save();return render()}
+  if(a==='video'){view='video';try{history.replaceState(null,'','#video')}catch(e){}return render()}
+  if(a==='back'||a==='cancel'){if(view==='video'){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}view='today';return render()}
+  if(a==='save'){if(!draft.name.trim()||!draft.days.length)return;const id=Math.max(0,...S.habits.map(h=>h.id))+1;
+    S.habits.push({...draft,id,name:draft.name.trim(),shortText:draft.shortText.trim(),days:[...draft.days].sort(),logs:{}});save();cur=id;view='detail';return render()}
+  if(b.dataset.mark){const h=S.habits.find(x=>x.id===cur);if(h&&!h.logs[today()]){h.logs[today()]=b.dataset.mark;save()}return render()}
+  if(a==='undo'){const h=S.habits.find(x=>x.id===cur);if(h){delete h.logs[today()];save()}return render()}
+  if(b.dataset.day){const i=+b.dataset.day,ds=draft.days;draft.days=ds.includes(i)?ds.filter(x=>x!==i):[...ds,i];return renderFormKeep()}
+  if(b.dataset.inc||b.dataset.dec){const f=b.dataset.inc||b.dataset.dec,step=f==='min'?5:1,lo=f==='min'?5:1,hi=f==='min'?180:60;
+    draft[f]=Math.min(hi,Math.max(lo,draft[f]+(b.dataset.inc?step:-step)));if(f==='short'&&draft.short>=draft.min)draft.short=Math.max(1,draft.min-1);if(f==='min'&&draft.short>=draft.min)draft.short=Math.max(1,draft.min-1);return renderFormKeep()}
+});
+function renderFormKeep(){const id=document.activeElement&&document.activeElement.dataset;const sel=id&&(id.day!==undefined?`[data-day="${id.day}"]`:id.inc?`[data-inc="${id.inc}"]`:id.dec?`[data-dec="${id.dec}"]`:null);renderForm();if(sel){const el=app.querySelector(sel);el&&el.focus()}}
+app.addEventListener('input',e=>{
+  if(e.target.id==='f-name'){draft.name=e.target.value;const sv=app.querySelector('[data-act=save]');const ok=draft.name.trim()&&draft.days.length;sv.disabled=!ok}
+  if(e.target.id==='f-st')draft.shortText=e.target.value;
+  if(e.target.id==='f-cat')draft.cat=e.target.value;
+});
+app.addEventListener('change',e=>{if(e.target.id==='f-cat')draft.cat=e.target.value});
+if(location.hash==='#video')view='video';
+window.addEventListener('hashchange',()=>{view=location.hash==='#video'?'video':'today';render()});
+render();
+}
+</script>
+</body>
+</html>
